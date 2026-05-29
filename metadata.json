@@ -1,0 +1,6 @@
+{
+  "name": "KAWEI",
+  "description": "Analytical Chinese learning platform featuring dual-step SRS visual review and semantic AI enrichment",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

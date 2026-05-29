@@ -1,0 +1,99 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum ErrorCategory {
+  RECOGNITION
+  STROKE
+  GRAMMAR
+  LISTENING
+  RECALL
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  streak_count Int           @default(0)
+  last_active  DateTime      @default(now())
+  decks        Deck[]
+  reviews      ReviewState[]
+}
+
+model Deck {
+  id         String      @id @default(uuid())
+  user_id    String
+  user       User        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  title      String
+  hsk_target Int?
+  created_at DateTime    @default(now())
+  flashcards Flashcard[]
+}
+
+model Flashcard {
+  id                String        @id @default(uuid())
+  deck_id           String
+  deck              Deck          @relation(fields: [deck_id], references: [id], onDelete: Cascade)
+  hanzi             String
+  pinyin            String
+  meaning           String
+  radical_breakdown String
+  mnemonic_hint     String
+  stroke_svgs       Json // JSONB mapping
+  stroke_count      Int
+  hsk_level         Int
+  example_sentence  String
+  example_pinyin    String
+  example_translation String
+  reviews           ReviewState[]
+}
+
+model ReviewState {
+  id           String    @id @default(uuid())
+  flashcard_id String
+  flashcard    Flashcard @relation(fields: [flashcard_id], references: [id], onDelete: Cascade)
+  user_id      String
+  user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  interval     Int       @default(1) // days
+  ease_factor  Float     @default(2.5)
+  next_due_date DateTime
+  step         Int       @default(0)
+}
+
+model TelemetryLog {
+  id             String        @id @default(uuid())
+  user_id        String
+  error_category ErrorCategory
+  metadata       Json // JSONB mapping
+  created_at     DateTime      @default(now())
+}
+
+model ActivityLog {
+  id                     String   @id @default(uuid())
+  user_id                String
+  date                   DateTime @db.Date // DateOnly
+  cards_reviewed         Int      @default(0)
+  session_accuracy       Float    @default(0.0)
+  session_time_seconds   Int      @default(0)
+}
+
+model GrammarRule {
+  id             String  @id @default(uuid())
+  hsk_level      Int
+  rule_name      String
+  formula        String
+  example_hanzi  String
+  example_pinyin String
+  example_en     String
+}
+
+model StaticHanziDict {
+  id           String @id @default(uuid())
+  hanzi        String @unique
+  stroke_data  Json // JSONB containing coordinate metrics
+  stroke_count Int
+}
